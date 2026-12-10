@@ -18,7 +18,7 @@ from a GitHub release.
 Requires Windows 10 or later (x64) and TRNSYS 18.
 
 ```powershell
-winget install allachance.trn
+winget install allachance.trn (TODO)
 ```
 
 ## Manage packages
