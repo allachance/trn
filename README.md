@@ -1,4 +1,4 @@
-# trn - a minimal package manager for TRNSYS components (Types)
+# trn - a minimal package manager for TRNSYS
 
 -----------------
 
