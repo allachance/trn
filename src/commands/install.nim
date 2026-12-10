@@ -69,17 +69,18 @@ proc replace*(installed, package: JsonNode) =
   placeFiles(package)
   echo &"updated {name} {installed[\"version\"].getStr} -> {package[\"version\"].getStr}"
 
-proc install*(source: string, tag = "") =
+proc installNew(package: JsonNode) =
+  ## Installs `package`, unpacked by `readPackage`, which isn't installed yet.
+  checkConflicts(package)
+  placeFiles(package)
+  echo &"installed {package[\"name\"].getStr} {package[\"version\"].getStr}"
+
+proc install*(source: string, tag = Latest) =
   ## Installs a local `.trnpkg`, or release `tag` (the latest if empty) of a GitHub repo URL.
   ## Replaces the package if it is already installed, even at the same version.
   if not dirExists(trnRoot):
     quit &"TRNSYS folder not found: {trnRoot}, choose it with: trn set <trnsys-folder>"
   let package = readPackage(source, tag)
-  let (name, version) = (package["name"].getStr, package["version"].getStr)
-  let record = recordPath(name)
-  if fileExists(record):
-    replace(parseFile(record), package)
-  else:
-    checkConflicts(package)
-    placeFiles(package)
-    echo &"installed {name} {version}"
+  let record = recordPath(package["name"].getStr)
+  if fileExists(record): replace(parseFile(record), package)
+  else: installNew(package)

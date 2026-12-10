@@ -3,6 +3,8 @@
 import std/[json, os, strformat, strutils, uri]
 import ./http
 
+const Latest* = "" ## Tag meaning "the newest release"; also how a record says it isn't pinned.
+
 proc splitRepo(repoUrl: string): string =
   ## Returns the `owner/repo` of a `https://github.com/owner/repo` URL; quits on anything else.
   let uri = parseUri(repoUrl)
@@ -12,11 +14,11 @@ proc splitRepo(repoUrl: string): string =
   if uri.scheme != "https" or uri.hostname != "github.com" or parts.len != 2 or "" in parts:
     quit &"not a .trnpkg file or https://github.com/owner/repo URL: {repoUrl}"
 
-proc downloadRelease*(repoUrl, suffix: string, tag = ""): string =
+proc downloadRelease*(repoUrl, suffix: string, tag = Latest): string =
   ## Downloads release `tag`'s first asset ending in `suffix` into %TEMP% and returns its path.
   let repo = splitRepo(repoUrl)
-  let which = if tag == "": "latest" else: "tags/" & tag
-  let wanted = if tag == "": "a release" else: "release " & tag
+  let which = if tag == Latest: "latest" else: "tags/" & tag
+  let wanted = if tag == Latest: "a release" else: "release " & tag
   # GitHub answers 404 in all three cases.
   let notFound = &"https://github.com/{repo} doesn't have {wanted}, or is private or misspelled"
   let release = parseJson(get(&"https://api.github.com/repos/{repo}/releases/{which}", notFound))

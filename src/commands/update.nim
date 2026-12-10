@@ -1,10 +1,10 @@
 ## Implements `trn update`.
 
 import std/[json, os, osproc, sequtils, strformat, strutils]
-import ../[constant, record]
+import ../[constant, github, record]
 import ./install
 
-proc update*(name: string, tag = "") =
+proc updateOne(name, tag: string) =
   ## Replaces package `name` with release `tag` (the latest if empty) of its source.
   let record = recordPath(name)
   if not fileExists(record):
@@ -25,7 +25,7 @@ proc update*(name: string, tag = "") =
   else:
     replace(installed, package)
 
-proc updateAll*() =
+proc updateAll() =
   ## Updates every installed package to its source's latest release, except the ones pinned to a tag;
   ## quits at the end if any failed.
   var failed: seq[string] = @[]
@@ -42,3 +42,8 @@ proc updateAll*() =
     process.close()
   if failed.len > 0:
     quit "not updated: " & failed.join(", ")
+
+proc update*(name = "", tag = Latest) =
+  ## Implements `trn update`: package `name`, or every unpinned one if `name` is empty.
+  if name == "": updateAll()
+  else: updateOne(name, tag)

@@ -15,9 +15,7 @@ when isMainModule:
     case command.action
     of caBuild: build(command.target)
     of caInstall: install(command.target, command.tag)
-    of caUpdate:
-      if command.target == "": updateAll()
-      else: update(command.target, command.tag)
+    of caUpdate: update(command.target, command.tag)
     of caUninstall: uninstall(command.target)
     of caShow: show(command.target)
     of caList: list()
