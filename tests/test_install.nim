@@ -23,7 +23,7 @@ doAssert rec["source"].getStr == pkg
 doAssert rec["readme"].getStr == "docs/README.md", "the whole [package] table is kept"
 doAssert rec["files"].len == 6
 
-fails("only works with a GitHub URL", "install", pkg, "v1.2.3")
+fails("only works with a GitHub or GitLab URL", "install", pkg, "v1.2.3")
 
 # installing over an installed package replaces it, even at the same version
 let demo = pkg.parentDir.parentDir

@@ -14,7 +14,7 @@ Usage:
 
 Commands:
   build [dir]             Pack dir/trn.toml into dir/dist/<name>-<version>-trnsys18-x64.trnpkg (default: .)
-  install <source> [tag]  Install or replace with a .trnpkg file, or a GitHub repo URL's release (default: latest)
+  install <source> [tag]  Install or replace with a .trnpkg file, or a GitHub or GitLab repo URL's release (default: latest)
   update [name] [tag]     Replace a package with its source's release (default: all but pinned ones, latest)
   uninstall <name>        Remove a package
   show <name>             Show an installed package's info, source and files

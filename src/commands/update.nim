@@ -1,7 +1,7 @@
 ## Implements `trn update`.
 
 import std/[json, os, osproc, sequtils, strformat, strutils]
-import ../[constant, github, record]
+import ../[constant, record]
 import ./install
 
 proc updateOne(name, tag: string) =

@@ -11,7 +11,7 @@
 
 trn installs, updates, and removes TRNSYS components (Types) with a single command. It bundles
 their DLLs and proformas into a single `.trnpkg` file, installable from disk or straight
-from a GitHub release.
+from a GitHub or GitLab release.
 
 ## Installation
 
@@ -25,12 +25,14 @@ winget install allachance.trn (TODO)
 
 - _`trn install <source> [tag]`_ (default tag: latest release)
 
-  Installs or replaces a package from a `.trnpkg` file or a public GitHub repository.
+  Installs or replaces a package from a `.trnpkg` file, or a public GitHub or GitLab
+  repository.
 
   ```powershell
   trn install path/to/example-type.trnpkg
   trn install https://github.com/example/example-type
   trn install https://github.com/example/example-type v1.2.0
+  trn install https://gitlab.example.com/group/example-type
   ```
 
 - _`trn update [name] [tag]`_ (default: every unpinned package)
@@ -100,6 +102,9 @@ winget install allachance.trn (TODO)
 
 Write a `trn.toml`, run `trn build`, then attach the `.trnpkg` from `dist/` to a
 GitHub release. Anyone can now install it from the repository's URL.
+
+On GitLab, upload the `.trnpkg` to the project's generic package registry, then add its
+`/api/v4/.../packages/generic/...` URL to a release as a link.
 
 - _`trn build [dir]`_ (default: `.`)
 

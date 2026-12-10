@@ -6,7 +6,7 @@ fails("not installed", "update", "demo")
 
 let pkg = installSample()
 let dir = pkg.parentDir.parentDir
-fails("only works with a GitHub URL", "update", "demo", "v1.2.3")
+fails("only works with a GitHub or GitLab URL", "update", "demo", "v1.2.3")
 doAssert "demo 1.2.3 is up to date" in ok("update", "demo")
 
 # the same source now holds 1.3.0, without the debug DLL and with a new proforma
@@ -59,7 +59,7 @@ discard ok("uninstall", "aaa")
 doAssert "zzz 1 is up to date" in ok("update")
 
 # a pinned package is only updated by name, which unpins it
-# the tag is written by hand: only a GitHub install can set it
+# the tag is written by hand: only a GitHub or GitLab install can set it
 let record = trnRoot / "trn" / "demo.json"
 let pinned = parseFile(record)
 pinned["tag"] = %"v1.3.0"

@@ -1,9 +1,7 @@
 ## Finds and downloads a release asset from a GitHub repository.
 
 import std/[json, os, strformat, strutils, uri]
-import ./http
-
-const Latest* = "" ## Tag meaning "the newest release"; also how a record says it isn't pinned.
+import ../[constant, http]
 
 proc splitRepo(repoUrl: string): string =
   ## Returns the `owner/repo` of a `https://github.com/owner/repo` URL; quits on anything else.

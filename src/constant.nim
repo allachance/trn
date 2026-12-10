@@ -2,6 +2,8 @@
 
 import std/[json, os, strformat]
 
+const Latest* = "" ## Tag meaning "the newest release"; also how a record says it isn't pinned.
+
 const rootOverride {.strdefine: "trnRoot".} = ""
   ## Set by the tests with `-d:trnRoot`, so they never touch the real TRNSYS folder.
 

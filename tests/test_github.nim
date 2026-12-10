@@ -1,11 +1,11 @@
 ## Needs internet access. Uses GitHub CLI's releases, which always ship a *checksums.txt asset.
 
 import std/[os, strutils]
-import github
+import hosts/github
 import runner, sample
 
 createDir(trnRoot)
-for url in ["foo", "https://gitlab.com/cli/cli", "https://github.com/cli", "https://github.com/cli/cli/releases"]:
+for url in ["foo", "https://github.com/cli", "https://github.com/cli/cli/releases"]:
   fails("not a .trnpkg file or https://github.com", "install", url)
 fails("octocat/Hello-World doesn't have a release,", "install", "https://github.com/octocat/Hello-World")
 fails("cli/cli doesn't have release v0.0.0,", "install", "https://github.com/cli/cli", "v0.0.0")

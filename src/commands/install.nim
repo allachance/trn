@@ -1,7 +1,8 @@
 ## Implements `trn install`, and the steps it shares with `trn update`.
 
-import std/[json, os, sequtils, strformat, strutils]
-import ../[constant, github, manifest, record, tar]
+import std/[json, os, sequtils, strformat, strutils, uri]
+import ../[constant, manifest, record, tar]
+import ../hosts/[github, gitlab]
 import ./uninstall
 
 template stage: string =
@@ -9,13 +10,16 @@ template stage: string =
   getTempDir() / "trn-install"
 
 proc readPackage*(source, tag: string): JsonNode =
-  ## Unpacks `source` (a `.trnpkg` or GitHub repo URL) into `stage`; returns its install record.
+  ## Unpacks `source` (a `.trnpkg` or GitHub or GitLab repo URL) into `stage`; returns its install record.
   let isLocal = fileExists(source)
   if not isLocal and source.endsWith(".trnpkg"):
     quit &"file not found: {source}"
   if isLocal and tag != "":
-    quit &"{source} is a local file, a release tag only works with a GitHub URL"
-  let packageFile = if isLocal: source else: downloadRelease(source, ".trnpkg", tag)
+    quit &"{source} is a local file, a release tag only works with a GitHub or GitLab URL"
+  let packageFile =
+    if isLocal: source
+    elif parseUri(source).hostname in ["", "github.com"]: github.downloadRelease(source, ".trnpkg", tag)
+    else: gitlab.downloadRelease(source, ".trnpkg", tag)
   removeDir(stage)
   createDir(stage)
   discard tar("-xf", packageFile, "-C", stage)
@@ -76,7 +80,8 @@ proc installNew(package: JsonNode) =
   echo &"installed {package[\"name\"].getStr} {package[\"version\"].getStr}"
 
 proc install*(source: string, tag = Latest) =
-  ## Installs a local `.trnpkg`, or release `tag` (the latest if empty) of a GitHub repo URL.
+  ## Installs a local `.trnpkg`, or release `tag` (the latest if empty) of a GitHub or
+  ## GitLab repo URL.
   ## Replaces the package if it is already installed, even at the same version.
   if not dirExists(trnRoot):
     quit &"TRNSYS folder not found: {trnRoot}, choose it with: trn set <trnsys-folder>"
