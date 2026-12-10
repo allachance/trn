@@ -1,0 +1,45 @@
+name: Build and test
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip-tests:
+        description: Skip the tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Nim
+        uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: "2.2.12"
+
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: "0.17.0"
+
+      - name: Test
+        if: ${{ !inputs.skip-tests }}
+        run: nimble -y test
+
+      - name: Build distribution
+        run: nimble -y dist
+
+      - name: Upload distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: trn-windows
+          path: dist/
+          if-no-files-found: error

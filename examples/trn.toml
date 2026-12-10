@@ -1,0 +1,14 @@
+# Required: name, version, and at least one of release-dll, debug-dll or proformas. Paths are relative to this file.
+[package]
+name = "example-type"
+version = "0.11.0"
+description = "Example Types for TRNSYS"
+author = "John Doe"
+license = "MIT"
+repository = "https://github.com/example/example-type"
+readme = "path/to/README.md"                         # -> trn/<name>/
+license-files = ["path/to/LICENSE"]                  # -> trn/<name>/
+types = ["3830"]                                     # every Type number in the DLL, required with a DLL
+release-dll = "path/to/release/example-type.dll"     # -> UserLib/ReleaseDLLs/
+debug-dll = "path/to/debug/example-type.dll"         # -> UserLib/DebugDLLs/
+proformas = "path/to/proformas"                      # folder mirrored into Studio/Proformas/
