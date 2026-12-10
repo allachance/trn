@@ -20,8 +20,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip -y
+
       - name: Set up Nim
-        uses: jiro4989/setup-nim-action@v2.3.0
+        uses: jiro4989/setup-nim-action@v2
         with:
           nim-version: "2.2.12"
 
