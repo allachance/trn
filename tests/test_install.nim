@@ -6,6 +6,8 @@ removeDir(trnRoot)
 fails("TRNSYS folder not found", "install", "missing.trnpkg")
 createDir(trnRoot)
 fails("file not found", "install", "missing.trnpkg")
+for source in ["foo", "github.com/owner/repo", r"C:\foo"]:
+  fails("not a .trnpkg file or a repository URL", "install", source)
 
 let pkg = installSample()
 let proformas = trnRoot / "Studio" / "Proformas"

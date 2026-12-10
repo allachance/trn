@@ -16,9 +16,15 @@ proc readPackage*(source, tag: string): JsonNode =
     quit &"file not found: {source}"
   if isLocal and tag != "":
     quit &"{source} is a local file, a release tag only works with a GitHub or GitLab URL"
+  let host = parseUri(source).hostname
+  if not isLocal and host == "":
+    quit &"can't install \"{source}\": not a .trnpkg file or a repository URL. Examples:\n" &
+      "  trn install package.trnpkg\n" &
+      "  trn install https://github.com/owner/repo\n" &
+      "  trn install https://gitlab.com/group/project"
   let packageFile =
     if isLocal: source
-    elif parseUri(source).hostname in ["", "github.com"]: github.downloadRelease(source, ".trnpkg", tag)
+    elif host == "github.com": github.downloadRelease(source, ".trnpkg", tag)
     else: gitlab.downloadRelease(source, ".trnpkg", tag)
   removeDir(stage)
   createDir(stage)
