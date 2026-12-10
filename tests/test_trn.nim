@@ -1,8 +1,8 @@
 import std/[os, strutils]
 import runner, sample
 
-fails("Usage:")
-fails("Usage:", "bogus")
+fails("trn --help")
+fails("trn --help", "bogus")
 doAssert "Usage:" in ok("--help")
 discard ok("--version")
 

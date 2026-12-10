@@ -23,9 +23,7 @@ Commands:
 
 Options:
   -h, --help              Show this help and exit
-  -v, --version           Show version and exit
-
-Exit codes: 0 done  1 error"""
+  -v, --version           Show version and exit"""
 
 type
   CliAction* = enum
@@ -46,8 +44,8 @@ type
     tag*: string ## Release for `caInstall` and `caUpdate`, empty for the latest.
 
 func usageError(message: string): ref ValueError =
-  ## Returns an error made of `message` followed by the help.
-  return newException(ValueError, message & "\n\n" & HelpText)
+  ## Returns an error made of `message` followed by a pointer to the help.
+  return newException(ValueError, message & "\nRun 'trn --help' for usage.")
 
 proc parseCommandLine*(args: openArray[string]): CliCommand =
   ## Parses trn's arguments, such as `commandLineParams()`; `ValueError` if one is invalid.
