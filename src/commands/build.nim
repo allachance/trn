@@ -1,6 +1,6 @@
 ## Implements `trn build`.
 ##
-## Packs the files listed in trn.toml into `<name>-<version>-trnsys18-x64.trnpkg`, a zip whose
+## Packs the files listed in trn.toml into `<name>-<version>-x64.trnpkg`, a zip whose
 ## paths mirror the TRNSYS root, plus the trn.toml itself.
 
 import std/[json, os, sequtils, strformat, strutils]
@@ -74,9 +74,10 @@ proc build*(dir: string) =
   stageFiles(stage, packageFiles(dir, package))
 
   createDir(dir / "dist")
-  let output = absolutePath(
-    dir / "dist" / package["name"].getStr & "-" & package["version"].getStr & "-trnsys18-x64.trnpkg"
-  )
+  # Like a Python wheel: "-" only separates the parts of the file name.
+  let name = package["name"].getStr.replace('-', '_')
+  let version = package["version"].getStr.replace('-', '_')
+  let output = absolutePath(dir / "dist" / name & "-" & version & "-x64.trnpkg")
   # Top-level entries only: listing every file could exceed Windows' command line limit.
   let entries = toSeq(walkDir(stage, relative = true)).mapIt(it.path)
   discard tar(@["-c", "--format", "zip", "-f", output, "-C", stage] & entries)

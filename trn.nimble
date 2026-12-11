@@ -1,7 +1,7 @@
 import std/strutils
 
 # Package
-version = "0.1.0"
+version = "0.1.1"
 author = "Alex Lachance"
 description = "minimal package manager for TRNSYS components (Types)"
 license = "MIT"

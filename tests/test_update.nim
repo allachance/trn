@@ -17,7 +17,7 @@ writeFile(dir / "pf" / "Cat (X)" / "Sub" / "Type2.tmf", "tmf2")
 discard ok("build", dir)
 removeFile(pkg)
 fails("file not found", "update", "demo")
-copyFile(dir / "dist" / "demo-1.3.0-trnsys18-x64.trnpkg", pkg)
+copyFile(dir / "dist" / "demo-1.3.0-x64.trnpkg", pkg)
 let dll = trnRoot / "UserLib" / "ReleaseDLLs" / "demo.dll"
 let debugDll = trnRoot / "UserLib" / "DebugDLLs" / "demo.dll"
 let newProforma = trnRoot / "Studio" / "Proformas" / "Cat (X)" / "Sub" / "Type2.tmf"
@@ -51,7 +51,7 @@ for (name, number) in {"aaa": "1", "zzz": "2"}:
   writeFile(other / "trn.toml", "[package]\nname = \"" & name & "\"\nversion = \"1\"\n" &
     "release-dll = \"" & name & ".dll\"\ntypes = [\"" & number & "\"]\n")
   discard ok("build", other)
-  discard ok("install", other / "dist" / name & "-1-trnsys18-x64.trnpkg")
+  discard ok("install", other / "dist" / name & "-1-x64.trnpkg")
 removeFile(dll)
 fails("not updated: aaa", "update")
 doAssert readFile(dll) == "rel 1.3.0"

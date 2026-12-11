@@ -4,7 +4,7 @@ import runner, sample
 
 let dir = samplePkg()
 doAssert "built" in ok("build", dir)
-let pkg = dir / "dist" / "demo-1.2.3-trnsys18-x64.trnpkg"
+let pkg = dir / "dist" / "demo-1.2.3-x64.trnpkg"
 doAssert fileExists(pkg)
 
 let entries = tar("-tf", pkg).splitLines
@@ -29,6 +29,10 @@ for (expected, good, bad) in [
   fails(expected, "build", dir)
 writeFile(dir / "trn.toml", "[package]\nname = \"demo\"\nversion = \"1.2.3\"\nreadme = \"docs/README.md\"\n")
 fails("nothing to install", "build", dir)
+
+writeFile(dir / "trn.toml", toml.replace("\"demo\"", "\"my-demo\"").replace("1.2.3", "1.2.3-rc1"))
+discard ok("build", dir)
+doAssert fileExists(dir / "dist" / "my_demo-1.2.3_rc1-x64.trnpkg")
 
 writeFile(dir / "trn.toml", toml)
 removeFile(dir / "out" / "rel" / "demo.dll")

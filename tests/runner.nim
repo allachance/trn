@@ -34,7 +34,7 @@ proc installSample*(): string =
   createDir(trnRoot)
   let dir = samplePkg()
   discard ok("build", dir)
-  result = dir / "dist" / "demo-1.2.3-trnsys18-x64.trnpkg"
+  result = dir / "dist" / "demo-1.2.3-x64.trnpkg"
   discard ok("install", result)
 
 proc configurableTrn*(): tuple[exe, config: string] =

@@ -6,7 +6,7 @@ const trnRoot* {.strdefine.} = ""
 doAssert trnRoot != "" and trnRoot != r"C:\TRNSYS18", "tests must run with tests/config.nims"
 
 proc samplePkg*(): string =
-  ## fresh folder with a trn.toml, two DLLs, a proforma, license and readme; builds to dist/demo-1.2.3-trnsys18-x64.trnpkg
+  ## fresh folder with a trn.toml, two DLLs, a proforma, license and readme; builds to dist/demo-1.2.3-x64.trnpkg
   result = getTempDir() / "trn-test-pkg"
   removeDir(result)
   for (path, content) in {

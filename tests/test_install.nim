@@ -38,7 +38,7 @@ doAssert readFile(trnRoot / "UserLib" / "ReleaseDLLs" / "demo.dll") == "rebuilt"
 let toml = readFile(demo / "trn.toml")
 writeFile(demo / "trn.toml", toml.replace("1.2.3", "1.3.0"))
 discard ok("build", demo)
-let newer = demo / "dist" / "demo-1.3.0-trnsys18-x64.trnpkg"
+let newer = demo / "dist" / "demo-1.3.0-x64.trnpkg"
 doAssert "updated demo 1.2.3 -> 1.3.0" in ok("install", newer)
 doAssert parseFile(record)["source"].getStr == newer
 doAssert ok("list").strip == "demo 1.3.0  demo.dll"
@@ -51,7 +51,7 @@ writeFile(other / "other.dll", "other")
 writeFile(other / "trn.toml", "[package]\nname = \"other\"\nversion = \"1\"\n" &
   "release-dll = \"other.dll\"\ntypes = [\"99\", \"3830\"]\n")
 discard ok("build", other)
-fails("Type 3830 is already provided by demo", "install", other / "dist" / "other-1-trnsys18-x64.trnpkg")
+fails("Type 3830 is already provided by demo", "install", other / "dist" / "other-1-x64.trnpkg")
 doAssert not fileExists(trnRoot / "UserLib" / "ReleaseDLLs" / "other.dll")
 
 # a hand-made package can't plant its own install record, whose files uninstall would delete
