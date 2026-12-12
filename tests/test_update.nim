@@ -49,7 +49,7 @@ for (name, number) in {"aaa": "1", "zzz": "2"}:
   createDir(other)
   writeFile(other / name & ".dll", name)
   writeFile(other / "trn.toml", "[package]\nname = \"" & name & "\"\nversion = \"1\"\n" &
-    "release-dll = \"" & name & ".dll\"\ntypes = [\"" & number & "\"]\n")
+    "types = [\"" & number & "\"]\n[x64]\nrelease-dll = \"" & name & ".dll\"\n")
   discard ok("build", other)
   discard ok("install", other / "dist" / name & "-1-x64.trnpkg")
 removeFile(dll)

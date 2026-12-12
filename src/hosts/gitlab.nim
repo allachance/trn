@@ -1,7 +1,7 @@
-## Finds and downloads a release asset from a GitLab project, on gitlab.com or self-hosted.
+## Finds and downloads a release asset from a GitLab project.
 
 import std/[json, os, strformat, strutils, uri]
-import ../[constant, http]
+import ../[config, http]
 
 proc splitProject(projectUrl: string): tuple[host, project: string] =
   ## Splits a `https://host/group/project` URL, whose groups can be nested; quits on anything else.
@@ -14,7 +14,8 @@ proc splitProject(projectUrl: string): tuple[host, project: string] =
     quit &"not a .trnpkg file or https://{uri.hostname}/group/project URL: {projectUrl}"
 
 proc downloadRelease*(projectUrl, suffix: string, tag = Latest): string =
-  ## Downloads release `tag`'s first asset ending in `suffix` into %TEMP% and returns its path.
+  ## Downloads release `tag`'s first asset ending in `suffix` into %TEMP% and returns its path,
+  ## or "" if it has none.
   let (host, project) = splitProject(projectUrl)
   let which = if tag == Latest: "permalink/latest" else: encodeUrl(tag, usePlus = false)
   let wanted = if tag == Latest: "a release" else: "release " & tag
@@ -26,7 +27,7 @@ proc downloadRelease*(projectUrl, suffix: string, tag = Latest): string =
     let url = link["url"].getStr
     # The name is a free-form label, so it can't be trusted as a file name either.
     if link["name"].getStr.endsWith(suffix) or decodeUrl(url, decodePlus = false).endsWith(suffix):
-      result = getTempDir() / "trn-download-" & suffix
+      result = getTempDir() / "trn-download" & suffix
       writeFile(result, get(url))
       return result
-  quit &"no {suffix} in release {release[\"tag_name\"].getStr} of https://{host}/{project}"
+  return ""

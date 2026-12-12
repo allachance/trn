@@ -2,7 +2,7 @@
 ## its trn.toml `[package]` table plus its source and the list of files it extracted.
 
 import std/os
-import ./constant
+import ./config
 
 proc recordPath*(name: string): string =
   ## Returns the path of the install record for package `name`.

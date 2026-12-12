@@ -9,7 +9,9 @@ for url in ["https://gitlab.com/cli", "http://gitlab.com/cli/cli", "https://gitl
   fails("not a .trnpkg file or https://gitlab.com", "install", url)
 fails("doesn't have a release,", "install", "https://gitlab.com/gitlab-org/trn-no-such-project")
 fails("doesn't have release v0.0.0,", "install", "https://gitlab.com/gitlab-org/cli", "v0.0.0")
-fails("no .trnpkg in release v", "install", "https://gitlab.com/gitlab-org/cli")
+fails("the latest release of https://gitlab.com/gitlab-org/cli has no x64 package (for TRNSYS 18 64-bit)",
+  "install", "https://gitlab.com/gitlab-org/cli")
+doAssert downloadRelease("https://gitlab.com/gitlab-org/cli", "-x64.trnpkg") == ""
 
 # trailing ".git/" must be stripped from the project URL
 let f = downloadRelease("https://gitlab.com/gitlab-org/cli.git/", "checksums.txt")

@@ -4,7 +4,7 @@ import std/[os, osproc, strutils]
 import sample
 
 proc compileTrn(exe, root: string) =
-  ## Compiles trn to `exe`, with `root` as its TRNSYS folder, or the `trn set` one if empty.
+  ## Compiles trn to `exe`, with `root` as its TRNSYS folder, or the `trn init` config's if empty.
   let src = currentSourcePath.parentDir / ".." / "src" / "trn.nim"
   let (msg, code) = execCmdEx(quoteShellCommand(
     ["nim", "c", "--hints:off", "-d:trnRoot=" & root, "-o:" & exe, src]))
@@ -44,5 +44,5 @@ proc configurableTrn*(): tuple[exe, config: string] =
   # after compiling, which needs the real one: the tests must not touch the user's own config
   let appData = getTempDir() / "trn-test-appdata"
   removeDir(appData)
-  putEnv("APPDATA", appData)
+  putEnv("LOCALAPPDATA", appData)
   return (exe, appData / "trn" / "config.json")

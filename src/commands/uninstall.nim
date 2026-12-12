@@ -1,7 +1,7 @@
 ## Implements `trn uninstall`.
 
 import std/[json, os, sequtils, strformat, strutils, winlean]
-import ../[constant, record]
+import ../[config, record]
 
 const ErrorSharingViolation = OSErrorCode(32)
 

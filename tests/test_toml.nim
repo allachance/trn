@@ -8,12 +8,12 @@ let cfg = parseToml(readFile(currentSourcePath.parentDir / ".." / "examples" / "
 doAssert cfg["package"]["name"].getStr == "example-type"
 doAssert cfg["package"]["version"].getStr == "0.11.0"
 doAssert cfg["package"]["author"].getStr == "John Doe"
-doAssert cfg["package"]["release-dll"].getStr == "path/to/release/example-type.dll"
-doAssert cfg["package"]["debug-dll"].getStr == "path/to/debug/example-type.dll"
+doAssert cfg["x64"]["release-dll"].getStr == "path/to/x64/release/example-type.dll"
+doAssert cfg["x86"]["debug-dll"].getStr == "path/to/x86/debug/example-type.dll"
 doAssert cfg["package"]["readme"].getStr == "path/to/README.md"
 doAssert cfg["package"]["license-files"][0].getStr == "path/to/LICENSE"
 doAssert cfg["package"]["types"][0].getStr == "3830"
-doAssert cfg["package"]["proformas"].getStr == "path/to/proformas"
+doAssert cfg["x64"]["proformas"].getStr == "path/to/x64/proformas"
 
 # unsupported TOML is an error, not silently misread
 doAssertRaises(ValueError): discard parseToml("version = 1")

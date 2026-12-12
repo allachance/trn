@@ -1,7 +1,7 @@
 ## Implements `trn list`.
 
 import std/[json, os, sequtils, strutils]
-import ../constant
+import ../config
 
 proc list*() =
   ## Prints each installed package with its version and DLLs.

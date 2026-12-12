@@ -4,24 +4,29 @@
 ## takes. Adding a command means touching this module and its `HelpText`, and the
 ## dispatch in `trn`.
 
-import std/parseopt
+import std/[parseopt, strformat]
+import ./config
 
 const HelpText* = """
-trn - minimal package manager for TRNSYS 18 types
+trn - minimal package manager for TRNSYS 18 and 17 types
 
 Usage:
-  trn <command> [arguments]
+  trn <command> [arguments] [--trnsys18 | --trnsys18-32 | --trnsys17]
 
 Commands:
-  build [dir]             Pack dir/trn.toml into dir/dist/<name>-<version>-x64.trnpkg (default: .)
+  build [dir]             Pack dir/trn.toml into dir/dist/<name>-<version>-<x64|x86>.trnpkg (default: .)
   install <source> [tag]  Install or replace with a .trnpkg file, or a GitHub or GitLab repo URL's release (default: latest)
   update [name] [tag]     Replace a package with its source's release (default: all but pinned ones, latest)
   uninstall <name>        Remove a package
   show <name>             Show an installed package's info, source and files
   list                    List the installed packages
-  set [trnsys-folder]     Choose the TRNSYS folder to install into, or show the current one
+  init                    Set the folder of each TRNSYS you have, and the default one
+  default [trnsys]        Choose the default TRNSYS: trnsys18, trnsys18-32 or trnsys17
 
 Options:
+  --trnsys18              Act on TRNSYS 18 (64-bit) instead of the default
+  --trnsys18-32           Act on TRNSYS 18 32-bit instead of the default
+  --trnsys17              Act on TRNSYS 17 instead of the default
   -h, --help              Show this help and exit
   -v, --version           Show version and exit"""
 
@@ -33,7 +38,8 @@ type
     caUninstall
     caShow
     caList
-    caSet
+    caInit
+    caDefault
     caHelp ## Show `HelpText` and exit.
     caVersion ## Show the version and exit.
 
@@ -42,6 +48,7 @@ type
     action*: CliAction
     target*: string ## The folder, source or package name to act on; empty if none was given.
     tag*: string ## Release for `caInstall` and `caUpdate`, empty for the latest.
+    trnsys*: string ## TRNSYS chosen with a `--<target>` flag; empty for the default.
 
 func usageError(message: string): ref ValueError =
   ## Returns an error made of `message` followed by a pointer to the help.
@@ -52,6 +59,7 @@ proc parseCommandLine*(args: openArray[string]): CliCommand =
   if args.len == 0: # `initOptParser` would parse the process's own command line instead.
     raise usageError("missing command")
   var words: seq[string] = @[]
+  var trnsys = ""
   var parser = initOptParser(@args)
   for kind, key, _ in parser.getopt():
     case kind
@@ -61,6 +69,10 @@ proc parseCommandLine*(args: openArray[string]): CliCommand =
         return CliCommand(action: caHelp)
       of "version", "v":
         return CliCommand(action: caVersion)
+      of Targets:
+        if trnsys != "":
+          raise usageError(&"choose one TRNSYS, not --{trnsys} and --{key}")
+        trnsys = key
       else:
         let dashes = if kind == cmdShortOption: "-" else: "--"
         raise usageError("unknown option: " & dashes & key)
@@ -68,6 +80,8 @@ proc parseCommandLine*(args: openArray[string]): CliCommand =
       words.add key
     of cmdEnd:
       discard
+  if words.len == 0: # Only flags, such as `trn --trnsys17`.
+    raise usageError("missing command")
 
   let (action, minArgs, maxArgs) =
     case words[0]
@@ -77,14 +91,17 @@ proc parseCommandLine*(args: openArray[string]): CliCommand =
     of "uninstall": (caUninstall, 1, 1)
     of "show": (caShow, 1, 1)
     of "list": (caList, 0, 0)
-    of "set": (caSet, 0, 1)
+    of "init": (caInit, 0, 0)
+    of "default": (caDefault, 0, 1)
     else: raise usageError("unknown command: " & words[0])
   if words.len - 1 < minArgs:
     raise usageError("missing argument for " & words[0])
   if words.len - 1 > maxArgs:
     raise usageError("unexpected argument: " & words[maxArgs + 1])
+  if trnsys != "" and action in {caBuild, caInit, caDefault}:
+    raise usageError(&"--{trnsys} doesn't apply to {words[0]}")
 
-  result = CliCommand(action: action)
+  result = CliCommand(action: action, trnsys: trnsys)
   if words.len > 1:
     result.target = words[1]
   elif action == caBuild:

@@ -1,7 +1,7 @@
 ## Finds and downloads a release asset from a GitHub repository.
 
 import std/[json, os, strformat, strutils, uri]
-import ../[constant, http]
+import ../[config, http]
 
 proc splitRepo(repoUrl: string): string =
   ## Returns the `owner/repo` of a `https://github.com/owner/repo` URL; quits on anything else.
@@ -13,7 +13,8 @@ proc splitRepo(repoUrl: string): string =
     quit &"not a .trnpkg file or https://github.com/owner/repo URL: {repoUrl}"
 
 proc downloadRelease*(repoUrl, suffix: string, tag = Latest): string =
-  ## Downloads release `tag`'s first asset ending in `suffix` into %TEMP% and returns its path.
+  ## Downloads release `tag`'s first asset ending in `suffix` into %TEMP% and returns its path,
+  ## or "" if it has none.
   let repo = splitRepo(repoUrl)
   let which = if tag == Latest: "latest" else: "tags/" & tag
   let wanted = if tag == Latest: "a release" else: "release " & tag
@@ -25,4 +26,4 @@ proc downloadRelease*(repoUrl, suffix: string, tag = Latest): string =
       let path = getTempDir() / asset["name"].getStr
       writeFile(path, get(asset["browser_download_url"].getStr))
       return path
-  quit &"no {suffix} in release {which} of {repo}"
+  return ""

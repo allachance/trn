@@ -1,7 +1,7 @@
 import std/strutils
 
 # Package
-version = "0.1.1"
+version = "0.2.0"
 author = "Alex Lachance"
 description = "minimal package manager for TRNSYS components (Types)"
 license = "MIT"
@@ -19,6 +19,7 @@ const
   distDir = "dist"
   target = "x86_64-windows-gnu"
   zigcc = "scripts/zigcc.bat"
+  installScript = "scripts/install.ps1"
 
 # Build
 proc compileExe() =
@@ -68,6 +69,11 @@ proc assembleDistribution() =
   cpFile(builtExe, packageDir & "/" & exeName & ".exe")
   cpFile("README.md", packageDir & "/README.md")
   cpFile("LICENSE", packageDir & "/LICENSE")
+  cpFile(installScript, packageDir & "/install.ps1")
+
+# Deploy
+proc deployExe() =
+  exec "powershell -NoProfile -ExecutionPolicy Bypass -File " & installScript & " " & buildDir & "/" & exeName & ".exe"
 
 # Tasks
 task bin, "Build the release executable":
@@ -76,3 +82,7 @@ task bin, "Build the release executable":
 task dist, "Build and assemble the distribution":
   compileExe()
   assembleDistribution()
+
+task deploy, "Build and install trn for the current user, next to its config":
+  compileExe()
+  deployExe()

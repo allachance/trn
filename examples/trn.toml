@@ -1,4 +1,4 @@
-# Required: name, version, and at least one of release-dll, debug-dll or proformas. Paths are relative to this file.
+# Required: [package] with name and version, and an [x64] or [x86] table. Paths are relative to this file.
 [package]
 name = "example-type"
 version = "0.11.0"
@@ -9,6 +9,15 @@ repository = "https://github.com/example/example-type"
 readme = "path/to/README.md"                         # -> trn/<name>/
 license-files = ["path/to/LICENSE"]                  # -> trn/<name>/
 types = ["3830"]                                     # every Type number in the DLL, required with a DLL
-release-dll = "path/to/release/example-type.dll"     # -> UserLib/ReleaseDLLs/
-debug-dll = "path/to/debug/example-type.dll"         # -> UserLib/DebugDLLs/
-proformas = "path/to/proformas"                      # folder mirrored into Studio/Proformas/
+
+# TRNSYS 18 (64-bit): builds <name>-<version>-x64.trnpkg
+[x64]
+release-dll = "path/to/x64/release/example-type.dll" # -> UserLib/ReleaseDLLs/
+debug-dll = "path/to/x64/debug/example-type.dll"     # -> UserLib/DebugDLLs/
+proformas = "path/to/x64/proformas"                  # folder mirrored into Studio/Proformas/
+
+# TRNSYS 18 32-bit and TRNSYS 17: builds <name>-<version>-x86.trnpkg
+[x86]
+release-dll = "path/to/x86/release/example-type.dll"
+debug-dll = "path/to/x86/debug/example-type.dll"
+proformas = "path/to/x86/proformas"

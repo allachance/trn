@@ -1,7 +1,7 @@
 ## Implements `trn install`, and the steps it shares with `trn update`.
 
 import std/[json, os, sequtils, strformat, strutils, uri]
-import ../[constant, manifest, record, tar]
+import ../[config, manifest, record, tar, toml]
 import ../hosts/[github, gitlab]
 import ./uninstall
 
@@ -22,15 +22,24 @@ proc readPackage*(source, tag: string): JsonNode =
       "  trn install package.trnpkg\n" &
       "  trn install https://github.com/owner/repo\n" &
       "  trn install https://gitlab.com/group/project"
+  let target = currentTarget()
+  let arch = archOf(target)
   let packageFile =
     if isLocal: source
-    elif host == "github.com": github.downloadRelease(source, ".trnpkg", tag)
-    else: gitlab.downloadRelease(source, ".trnpkg", tag)
+    elif host == "github.com": github.downloadRelease(source, &"-{arch}.trnpkg", tag)
+    elif host == "gitlab.com": gitlab.downloadRelease(source, &"-{arch}.trnpkg", tag)
+    # shortcut: self-hosted GitLab is rejected too, so a typo'd host can't serve a package; allow listed hosts if asked.
+    else: quit &"can't install from {host}: only github.com and gitlab.com are supported"
+  if packageFile == "":
+    let release = if tag == Latest: "the latest release" else: "release " & tag
+    let users = if arch == "x64": "TRNSYS 18 64-bit" else: "TRNSYS 18 32-bit / 17"
+    quit &"{release} of {source} has no {arch} package (for {users})"
   removeDir(stage)
   createDir(stage)
   discard tar("-xf", packageFile, "-C", stage)
 
-  result = parseManifest(readFile(stage / "trn.toml"))
+  let text = readFile(stage / "trn.toml")
+  result = parseManifest(text)
   let files = toSeq(walkDirRec(stage, relative = true))
     .mapIt(it.replace('\\', '/'))
     .filterIt(it != "trn.toml")
@@ -40,6 +49,9 @@ proc readPackage*(source, tag: string): JsonNode =
     if not allowed.anyIt(file.startsWith(it)):
       quit &"{packageFile}: {file} is outside the folders a package may install into: " &
         allowed.join(", ")
+  let built = parseToml(text){"arch"}.getStr # Written by `trn build`.
+  if built != arch:
+    quit &"{packageFile} is built for {built}, {target} needs an {arch} package"
   # Absolute, so `trn update` finds it from any folder.
   result["source"] = %(if isLocal: absolutePath(source) else: source)
   result["tag"] = %tag # Pins the package: `trn update` without a name skips it.
@@ -90,7 +102,7 @@ proc install*(source: string, tag = Latest) =
   ## GitLab repo URL.
   ## Replaces the package if it is already installed, even at the same version.
   if not dirExists(trnRoot):
-    quit &"TRNSYS folder not found: {trnRoot}, choose it with: trn set <trnsys-folder>"
+    quit &"TRNSYS folder not found: {trnRoot}, set it with: trn init"
   let package = readPackage(source, tag)
   let record = recordPath(package["name"].getStr)
   if fileExists(record): replace(parseFile(record), package)

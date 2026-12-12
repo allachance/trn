@@ -1,7 +1,7 @@
 ## Implements `trn update`.
 
 import std/[json, os, osproc, sequtils, strformat, strutils]
-import ../[constant, record]
+import ../[config, record]
 import ./install
 
 proc updateOne(name, tag: string) =
@@ -36,7 +36,8 @@ proc updateAll() =
       echo &"{name} is pinned to {tag}, skipped"
       continue
     # In its own process, so a package that quits doesn't stop the others.
-    let process = startProcess(getAppFilename(), args = ["update", name], options = {poParentStreams})
+    let process = startProcess(getAppFilename(), args = ["update", name, "--" & currentTarget()],
+      options = {poParentStreams})
     if process.waitForExit != 0:
       failed.add name
     process.close()

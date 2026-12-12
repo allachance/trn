@@ -8,6 +8,7 @@ createDir(trnRoot)
 fails("file not found", "install", "missing.trnpkg")
 for source in ["foo", "github.com/owner/repo", r"C:\foo"]:
   fails("not a .trnpkg file or a repository URL", "install", source)
+fails("can't install from githb.com: only github.com and gitlab.com", "install", "https://githb.com/owner/repo")
 
 let pkg = installSample()
 let proformas = trnRoot / "Studio" / "Proformas"
@@ -49,7 +50,7 @@ removeDir(other)
 createDir(other / "trn")
 writeFile(other / "other.dll", "other")
 writeFile(other / "trn.toml", "[package]\nname = \"other\"\nversion = \"1\"\n" &
-  "release-dll = \"other.dll\"\ntypes = [\"99\", \"3830\"]\n")
+  "types = [\"99\", \"3830\"]\n[x64]\nrelease-dll = \"other.dll\"\n")
 discard ok("build", other)
 fails("Type 3830 is already provided by demo", "install", other / "dist" / "other-1-x64.trnpkg")
 doAssert not fileExists(trnRoot / "UserLib" / "ReleaseDLLs" / "other.dll")
@@ -71,6 +72,13 @@ doAssert readFile(clash) == "someone else's"
 doAssert not fileExists(record), "a refused install leaves no record"
 removeFile(clash)
 doAssert "installed demo 1.2.3" in ok("install", pkg)
+
+# an x86 package is for TRNSYS 18 32-bit or 17, not the default TRNSYS 18 (64-bit)
+let pkg86 = pkg.replace("-x64", "-x86")
+fails("is built for x86, trnsys18 needs an x64 package", "install", pkg86)
+fails("is built for x64, trnsys17 needs an x86 package", "install", pkg, "--trnsys17")
+doAssert "updated demo" in ok("install", pkg86, "--trnsys17")
+doAssert readFile(trnRoot / "UserLib" / "ReleaseDLLs" / "demo.dll") == "x86"
 
 removeDir(trnRoot)
 echo "test_install ok"
