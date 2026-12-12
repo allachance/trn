@@ -1,6 +1,6 @@
 ## Settings shared across trn.
 
-import std/[json, os, strformat]
+import std/[json, os, sequtils, strformat]
 
 const Latest* = "" ## Tag meaning "the newest release"; also how a record says it isn't pinned.
 
@@ -45,8 +45,11 @@ func archOf*(target: string): string =
 proc readRoot(): string =
   ## Returns the current target's TRNSYS folder; quits if `trn init` didn't set it.
   let target = currentTarget()
-  result = readConfig(){target}.getStr
+  let config = readConfig()
+  result = config{target}.getStr
   if result == "":
+    if not Targets.anyIt(it in config): # First run: the target is only the fallback default.
+      quit "trn doesn't know where TRNSYS is installed yet, run: trn init"
     quit &"{target} has no TRNSYS folder set, run: trn init"
 
 template trnRoot*: string =

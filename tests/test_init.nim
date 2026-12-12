@@ -53,6 +53,12 @@ let removed = answer("-\n\n\n", "init")
 doAssert removed.exitCode == 0, removed.output
 doAssert parseFile(config) == %*{"trnsys17": trn17, "default": "trnsys17"}
 
+# removing the last folder deletes the config
+let emptied = answer("\n\n-\n", "init")
+doAssert emptied.exitCode == 0 and not fileExists(config), emptied.output
+doAssert "doesn't know where TRNSYS is installed" in run(exe, "list").output, "first run names no TRNSYS"
+doAssert "doesn't know where TRNSYS is installed" in run(exe, "default").output
+
 writeFile(config, "{\"root\": ") # badly hand-edited
 doAssert "or delete it" in run(exe, "default").output
 doAssert answer(trnRoot & "\n\n\n", "init").exitCode == 0, "trn init repairs an invalid config"

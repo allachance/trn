@@ -18,7 +18,7 @@ proc chooseDefault(config: JsonNode) =
   ## Sets `config`'s default to one of its TRNSYS folders, asking which if it has several.
   let targets = Targets.filterIt(it in config)
   if targets.len == 0:
-    quit "no TRNSYS folder set, run: trn init"
+    quit "trn doesn't know where TRNSYS is installed yet, run: trn init"
   var choice = targets[0]
   if targets.len > 1:
     for i, target in targets:
@@ -44,6 +44,7 @@ proc init*() =
   var config = try: parseFile(configFile) except CatchableError: newJObject()
   if config.kind != JObject:
     config = newJObject()
+  var removed = false
   for i, target in Targets:
     let current = config{target}.getStr
     # [current] is the usual "Enter keeps this" hint.
@@ -55,6 +56,7 @@ proc init*() =
         break
       if dir == "-":
         config.delete(target)
+        removed = true
         break
       let root = absolutePath(dir)
       if dirExists(root / "UserLib"):
@@ -62,6 +64,9 @@ proc init*() =
         break
       echo &"{root} is not a TRNSYS folder, it has no UserLib folder"
   if not Targets.anyIt(it in config):
+    if removed:
+      removeFile(configFile)
+      quit(&"all TRNSYS folders removed, deleted {configFile}", QuitSuccess)
     quit "no TRNSYS folder entered, nothing saved"
   chooseDefault(config)
   saveConfig(config)

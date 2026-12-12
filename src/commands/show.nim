@@ -7,7 +7,7 @@ proc text(node: JsonNode): string =
   ## Returns `node` as plain text: strings unquoted, arrays comma-separated.
   case node.kind
   of JString: return node.getStr
-  of JArray: return node.getElems.map(text).join(", ")
+  of JArray: return node.getElems.mapIt(text(it)).join(", ")
   else: return $node
 
 proc show*(name: string) =

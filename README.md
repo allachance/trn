@@ -13,9 +13,17 @@ trn installs, updates, and removes TRNSYS components (Types) with a single comma
 their DLLs and proformas into a single `.trnpkg` file, installable from disk or straight
 from a GitHub or GitLab release.
 
+## Requirements
+
+- TRNSYS 17 or 18
+- Windows x64
+
 ## Installation
 
-Requires Windows 10 or later (x64), and TRNSYS 18 (64-bit or 32-bit) or TRNSYS 17.
+Each method below adds the folder of `trn.exe` to your user PATH; open a new terminal to use
+it.
+
+### Installation script
 
 Download the zip from the latest [release](https://github.com/allachance/trn/releases), extract
 it, then run from that folder:
@@ -24,200 +32,341 @@ it, then run from that folder:
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-It installs `trn.exe` into `%LOCALAPPDATA%\trn`, where trn also keeps its `config.json`, and adds that folder to your user PATH; open a
-new terminal to use it. From source, `nimble deploy` does the same.
+### Manually
 
-## Set up
+Download the zip from the latest [release](https://github.com/allachance/trn/releases), copy
+`trn.exe` into a folder of your choice (recommended: `%LOCALAPPDATA%\trn`), then paste in
+PowerShell opened in that folder:
 
-- _`trn init`_
+```powershell
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$PWD", 'User')
+```
 
-  Asks for the folder of each TRNSYS you have (TRNSYS 18 64-bit, TRNSYS 18 32-bit,
-  TRNSYS 17), then which one is the default. Run it once before installing; run it again to
-  add or fix one: Enter keeps a folder already set, `-` removes it.
-
-  ```powershell
-  trn init
-  ```
-
-- _`trn default [trnsys]`_
-
-  Chooses the default TRNSYS: `trnsys18`, `trnsys18-32` or `trnsys17`. Without one, lists
-  them to pick from.
-
-  ```powershell
-  trn default
-  trn default trnsys17
-  ```
-
-## Manage packages
-
-Each command acts on the default TRNSYS, or on the one given by `--trnsys18`,
-`--trnsys18-32` or `--trnsys17`.
-
-- _`trn install <source>[==tag]...`_ (default tag: latest release)
-
-  Installs or replaces packages from `.trnpkg` files, or public GitHub or GitLab
-  repositories. One that fails doesn't stop the others.
-
-  ```powershell
-  trn install path/to/example-type.trnpkg
-  trn install https://github.com/example/example-type
-  trn install https://github.com/example/example-type==v1.2.0
-  trn install https://gitlab.com/group/example-type
-  trn install https://github.com/example/example-type --trnsys17
-  trn install path/to/a.trnpkg https://github.com/example/example-type==v1.2.0
-  ```
-
-- _`trn install -r <file>`_
-
-  Installs each package listed in a file made by `trn freeze`, pinned to its listed
-  release. Blank lines and lines starting with `#` are skipped.
-
-  ```powershell
-  trn install -r packages.txt
-  ```
-
-- _`trn update [name[==tag]]`_ (default: every unpinned package)
-
-  Updates packages to their latest release. Installing or updating with a tag pins a
-  package to that release; updating it by name without a tag unpins it.
-
-  ```powershell
-  trn update
-  trn update example-type
-  trn update example-type==v1.2.0
-  ```
-
-- _`trn uninstall <name>`_
-
-  Removes a package.
-
-  ```powershell
-  trn uninstall example-type
-  ```
-
-- _`trn list`_
-
-  Lists installed packages.
-
-  ```powershell
-  trn list
-  ```
-
-- _`trn freeze`_
-
-  Prints each installed package's source and installed release, one per line, as
-  `trn install` arguments.
-
-  ```powershell
-  trn freeze > packages.txt
-  ```
-
-- _`trn show <name>`_
-
-  Shows a package's info, source, and files.
-
-  ```powershell
-  trn show example-type
-  ```
-
-- _`trn --help`_
-
-  Shows the help.
-
-  ```powershell
-  trn --help
-  ```
-
-- _`trn --version`_
-
-  Shows the version.
-
-  ```powershell
-  trn --version
-  ```
+### winget
 
 > [!NOTE]
-> Close TRNSYS before updating or uninstalling.
+> TODO: not published yet.
 
-## Make packages
+## Usage
 
-Write a `trn.toml`, run `trn build`, then attach the `.trnpkg` files from `dist/` to a
-GitHub release. Anyone can now install it from the repository's URL.
+Run once to set your TRNSYS folders and the default one:
 
-On GitLab, upload each `.trnpkg` to the project's generic package registry, then add its
-`/api/v4/.../packages/generic/...` URL to a release as a link.
+```powershell
+trn init
+```
 
-- _`trn build [dir]`_ (default: `.`)
+Then manage packages:
 
-  Builds one `.trnpkg` per `[x64]` and `[x86]` table into `dir/dist/`:
-  `<name>-<version>-x64.trnpkg` for TRNSYS 18 (64-bit), and `<name>-<version>-x86.trnpkg`
-  for TRNSYS 18 32-bit and TRNSYS 17. trn installs the one matching the TRNSYS it acts on.
+```powershell
+trn install https://github.com/example/example-type
+trn list
+trn update
+trn uninstall example-type
+```
 
-  ```powershell
-  trn build
-  trn build path/to/example-type
-  ```
+Commands act on the default TRNSYS; add `--trnsys18`, `--trnsys18-32`, or `--trnsys17` to act
+on another. `trn -h` shows the help, `trn -v` the version.
 
-### `trn.toml` keys
+### Commands
+
+- [`trn init`](#trn-init): Set the folder of each TRNSYS you have, and the default one
+- [`trn default`](#trn-default): Choose the default TRNSYS
+- [`trn install`](#trn-install): Install packages
+- [`trn update`](#trn-update): Update packages
+- [`trn uninstall`](#trn-uninstall): Remove a package
+- [`trn list`](#trn-list): List installed packages
+- [`trn freeze`](#trn-freeze): Print installed packages as `trn install` arguments
+- [`trn show`](#trn-show): Show an installed package's info, source, and files
+- [`trn build`](#trn-build): Build `.trnpkg` files from a `trn.toml`
+
+## trn init
+
+Set the folder of each TRNSYS you have, and the default one.
+
+Asks for the folder of each TRNSYS (TRNSYS 18 64-bit, TRNSYS 18 32-bit, TRNSYS 17), then which
+one is the default. Run it once before installing anything.
+
+Run it again to add or fix one: Enter keeps a folder already set, `-` removes it.
+
+```
+trn init
+```
+
+## trn default
+
+Choose the default TRNSYS.
+
+Commands that act on a TRNSYS use the default one unless given `--trnsys18`, `--trnsys18-32`,
+or `--trnsys17`.
+
+```
+trn default [TRNSYS]
+```
+
+### Arguments
+
+- `TRNSYS`
+
+  The TRNSYS to make the default.
+
+  If omitted, lists the TRNSYS set by `trn init` to pick from.
+
+  Possible values:
+
+  - `trnsys18`: TRNSYS 18 (64-bit)
+  - `trnsys18-32`: TRNSYS 18 32-bit
+  - `trnsys17`: TRNSYS 17
+
+## trn install
+
+Install packages.
+
+Installs or replaces each package from a `.trnpkg` file, or from the release of a public
+GitHub or GitLab repository. One that fails doesn't stop the others.
+
+Installing with a tag pins the package to that release; `trn update` then skips it.
+
+```
+trn install [OPTIONS] <SOURCE>...
+trn install [OPTIONS] -r <FILE>
+```
+
+### Arguments
+
+- `SOURCE`
+
+  A path to a `.trnpkg` file, or a GitHub or GitLab repository URL.
+
+  Append `==<tag>` to a URL to install that release instead of the latest.
+
+### Options
+
+- `-r <FILE>`
+
+  Install each package listed in `FILE`, as printed by `trn freeze`, pinned to its listed
+  release.
+
+  Blank lines and lines starting with `#` are skipped.
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+### Examples
+
+```powershell
+trn install path/to/example-type.trnpkg
+trn install https://github.com/example/example-type
+trn install https://github.com/example/example-type==v1.2.0
+trn install https://gitlab.com/group/example-type --trnsys17
+trn install -r packages.txt
+```
+
+## trn update
+
+Update packages.
+
+Replaces each package with its source's latest release.
+
+> [!NOTE]
+> Close TRNSYS before updating.
+
+```
+trn update [OPTIONS] [NAME]
+```
+
+### Arguments
+
+- `NAME`
+
+  The package to update.
+
+  If omitted, updates every package not pinned to a release.
+
+  Append `==<tag>` to update to that release and pin the package to it. Updating a pinned
+  package by name without a tag unpins it.
+
+### Options
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+### Examples
+
+```powershell
+trn update
+trn update example-type
+trn update example-type==v1.2.0
+```
+
+## trn uninstall
+
+Remove a package.
+
+> [!NOTE]
+> Close TRNSYS before uninstalling.
+
+```
+trn uninstall [OPTIONS] <NAME>
+```
+
+### Arguments
+
+- `NAME`
+
+  The package to remove.
+
+### Options
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+## trn list
+
+List installed packages.
+
+```
+trn list [OPTIONS]
+```
+
+### Options
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+## trn freeze
+
+Print installed packages as `trn install` arguments.
+
+Prints each installed package's source and installed release, one per line. Save the output
+to a file to reinstall the same packages elsewhere with `trn install -r`.
+
+```
+trn freeze [OPTIONS]
+```
+
+### Options
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+### Examples
+
+```powershell
+trn freeze > packages.txt
+```
+
+## trn show
+
+Show an installed package's info, source, and files.
+
+```
+trn show [OPTIONS] <NAME>
+```
+
+### Arguments
+
+- `NAME`
+
+  The package to show.
+
+### Options
+
+- `--trnsys18`, `--trnsys18-32`, `--trnsys17`
+
+  Act on this TRNSYS instead of the default.
+
+## trn build
+
+Build `.trnpkg` files from a `trn.toml`.
+
+Builds one `.trnpkg` per [`[x64]` and `[x86]`](#x64-and-x86) table of `DIR/trn.toml` into
+`DIR/dist/`:
+
+- `<name>-<version>-x64.trnpkg` for TRNSYS 18 (64-bit)
+- `<name>-<version>-x86.trnpkg` for TRNSYS 18 32-bit and TRNSYS 17
+
+`trn install` picks the one matching the TRNSYS it acts on.
+
+To publish on GitHub, attach the `.trnpkg` files to a release; anyone can then install them
+from the repository's URL. On GitLab, upload each `.trnpkg` to the project's generic package
+registry, then add its `/api/v4/.../packages/generic/...` URL to a release as a link.
+
+```
+trn build [DIR]
+```
+
+### Arguments
+
+- `DIR`
+
+  The folder holding the `trn.toml`.
+
+  Defaults to the current folder.
+
+## trn.toml
 
 Paths are relative to the `trn.toml`. `[package]` holds what both architectures share; an
 `[x64]` and/or `[x86]` table holds the files of each, at least one of `release-dll`,
 `debug-dll`, or `proformas`.
 
-#### `[package]`
+### `[package]`
 
-- _`name`_ (required)
+- `name` (required)
 
   Package name, made of letters, digits, `-`, and `_`.
 
-- _`version`_ (required)
+- `version` (required)
 
   Package version.
 
-- _`description`_ (optional)
+- `description`
 
   Short description of the package.
 
-- _`author`_ (optional)
+- `author`
 
   Package author.
 
-- _`license`_ (optional)
+- `license`
 
   Package license.
 
-- _`repository`_ (optional)
+- `repository`
 
   URL of the package's repository.
 
-- _`types`_ (list, required with a DLL)
+- `types` (list, required with a DLL)
 
   Every Type number in the DLL.
 
-- _`readme`_ (optional)
+- `readme`
 
   File installed into `trn\<name>\`.
 
-- _`license-files`_ (list, optional)
+- `license-files` (list)
 
   Files installed into `trn\<name>\`.
 
-#### `[x64]` and `[x86]`
+### `[x64]` and `[x86]`
 
-- _`release-dll`_
+- `release-dll`
 
   DLL installed into `UserLib\ReleaseDLLs\`.
 
-- _`debug-dll`_
+- `debug-dll`
 
   DLL installed into `UserLib\DebugDLLs\`.
 
-- _`proformas`_
+- `proformas`
 
   Folder mirrored into `Studio\Proformas\`.
 
-### `trn.toml` example
+### Example
 
 ```toml
 [package]

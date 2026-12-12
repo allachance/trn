@@ -1,7 +1,7 @@
 import std/strutils
 
 # Package
-version = "0.2.0"
+version = "0.2.1"
 author = "Alex Lachance"
 description = "minimal package manager for TRNSYS components (Types)"
 license = "MIT"
@@ -55,7 +55,8 @@ proc compileExe() =
 # Distribution
 proc assembleDistribution() =
   let
-    packageDir = distDir & "/" & exeName & "-v" & version & "-win_amd64"
+    packageName = exeName & "-v" & version & "-win_amd64"
+    packageDir = distDir & "/" & packageName
     builtExe = buildDir & "/" & exeName & ".exe"
 
   if not fileExists(builtExe):
@@ -71,6 +72,9 @@ proc assembleDistribution() =
   cpFile("LICENSE", packageDir & "/LICENSE")
   cpFile(installScript, packageDir & "/install.ps1")
 
+  # Windows tar (bsdtar): -a picks zip from the extension.
+  exec "tar -a -c -f " & packageDir & ".zip -C " & distDir & " " & packageName
+
 # Deploy
 proc deployExe() =
   exec "powershell -NoProfile -ExecutionPolicy Bypass -File " & installScript & " " & buildDir & "/" & exeName & ".exe"
@@ -83,6 +87,7 @@ task dist, "Build and assemble the distribution":
   compileExe()
   assembleDistribution()
 
-task deploy, "Build and install trn for the current user, next to its config":
+task deploy, "Build, assemble the distribution and install trn for the current user":
   compileExe()
+  assembleDistribution()
   deployExe()
