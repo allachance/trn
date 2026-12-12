@@ -29,7 +29,7 @@ let pkg = dir / "dist" / "demo-1.2.3-x64.trnpkg"
 doAssert "trnsys17 needs an x86 package" in run(exe, "install", pkg).output
 doAssert run(exe, "install", pkg.replace("-x64", "-x86")).exitCode == 0
 doAssert readFile(trn17 / "UserLib" / "ReleaseDLLs" / "demo.dll") == "x86"
-doAssert "demo 1.2.3" in run(exe, "list").output
+doAssert "demo    | 1.2.3" in run(exe, "list").output
 doAssert run(exe, "list", "--trnsys18").output == "", "TRNSYS 18 has its own packages"
 doAssert "demo 1.2.3 is up to date" in run(exe, "update").output, "update passes the TRNSYS on"
 doAssert "trnsys18-32 has no TRNSYS folder set" in run(exe, "list", "--trnsys18-32").output

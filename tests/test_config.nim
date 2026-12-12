@@ -6,7 +6,7 @@ let (exe, config) = configurableTrn()
 discard installSample()
 createDir(config.parentDir)
 writeFile(config, $(%*{"trnsys18": trnRoot, "default": "trnsys18"}))
-doAssert "demo 1.2.3" in run(exe, "list").output
+doAssert "demo    | 1.2.3" in run(exe, "list").output
 
 writeFile(config, "{\"root\": ") # badly hand-edited
 let invalid = run(exe, "list")

@@ -31,10 +31,10 @@ let locked = open(dll) # like TRNSYS running: Windows refuses to delete an open 
 fails("can't remove", "update", "demo")
 locked.close()
 doAssert fileExists(debugDll), "removed although another file is locked"
-doAssert "demo 1.2.3" in ok("list"), "a failed update keeps the old version"
+doAssert "demo    | 1.2.3" in ok("list"), "a failed update keeps the old version"
 
 doAssert "updated demo 1.2.3 -> 1.3.0" in ok("update", "demo")
-doAssert "demo 1.3.0" in ok("list")
+doAssert "demo    | 1.3.0" in ok("list")
 doAssert readFile(dll) == "rel 1.3.0" and readFile(newProforma) == "tmf2"
 doAssert not fileExists(debugDll), "dropped files are removed"
 doAssert "demo 1.3.0 is up to date" in ok("update", "demo")

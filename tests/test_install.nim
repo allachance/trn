@@ -42,7 +42,7 @@ discard ok("build", demo)
 let newer = demo / "dist" / "demo-1.3.0-x64.trnpkg"
 doAssert "updated demo 1.2.3 -> 1.3.0" in ok("install", newer)
 doAssert parseFile(record)["source"].getStr == newer
-doAssert ok("list").strip == "demo 1.3.0  demo.dll"
+doAssert ok("list").strip == "Package | Version | DLLs\n--------+---------+---------\ndemo    | 1.3.0   | demo.dll"
 
 # another package with the same Type number, under another DLL name
 let other = getTempDir() / "trn-test-other"
