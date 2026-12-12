@@ -5,7 +5,7 @@
 
 import std/os
 import ./[cli, config]
-import ./commands/[build, init, install, list, show, uninstall, update]
+import ./commands/[build, freeze, init, install, list, show, uninstall, update]
 
 const NimblePkgVersion {.strdefine.} = "unknown"
 
@@ -16,11 +16,12 @@ when isMainModule:
       useTarget(command.trnsys)
     case command.action
     of caBuild: build(command.target)
-    of caInstall: install(command.target, command.tag)
-    of caUpdate: update(command.target, command.tag)
+    of caInstall: install(command.sources, command.fromList)
+    of caUpdate: update(command.target)
     of caUninstall: uninstall(command.target)
     of caShow: show(command.target)
     of caList: list()
+    of caFreeze: freeze()
     of caInit: init()
     of caDefault: setDefault(command.target)
     of caHelp: echo HelpText

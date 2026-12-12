@@ -1,6 +1,6 @@
 ## Implements `trn install`, and the steps it shares with `trn update`.
 
-import std/[json, os, sequtils, strformat, strutils, uri]
+import std/[json, os, osproc, sequtils, strformat, strutils, uri]
 import ../[config, manifest, record, tar, toml]
 import ../hosts/[github, gitlab]
 import ./uninstall
@@ -24,8 +24,8 @@ proc readPackage*(source, tag: string): JsonNode =
       "  trn install https://gitlab.com/group/project"
   let target = currentTarget()
   let arch = archOf(target)
-  let packageFile =
-    if isLocal: source
+  let (packageFile, release) =
+    if isLocal: (file: source, tag: "")
     elif host == "github.com": github.downloadRelease(source, &"-{arch}.trnpkg", tag)
     elif host == "gitlab.com": gitlab.downloadRelease(source, &"-{arch}.trnpkg", tag)
     # shortcut: self-hosted GitLab is rejected too, so a typo'd host can't serve a package; allow listed hosts if asked.
@@ -55,6 +55,7 @@ proc readPackage*(source, tag: string): JsonNode =
   # Absolute, so `trn update` finds it from any folder.
   result["source"] = %(if isLocal: absolutePath(source) else: source)
   result["tag"] = %tag # Pins the package: `trn update` without a name skips it.
+  result["release"] = %release # The release's actual tag, even when unpinned; empty for a local file.
   result["files"] = %files
 
 proc checkConflicts(package: JsonNode, owned = newJArray()) =
@@ -97,7 +98,17 @@ proc installNew(package: JsonNode) =
   placeFiles(package)
   echo &"installed {package[\"name\"].getStr} {package[\"version\"].getStr}"
 
-proc install*(source: string, tag = Latest) =
+proc splitTag*(word: string): tuple[target, tag: string] =
+  ## Splits pip-style `<source or name>==<tag>`, the tag `Latest` if there's no `==`; quits if
+  ## either side is empty. A URL or a package name never holds "==".
+  let at = word.find("==")
+  if at < 0:
+    return (word, Latest)
+  result = (word[0 ..< at], word[at + 2 .. ^1])
+  if result.target == "" or result.tag == "":
+    quit &"expected <source>==<tag>, got: {word}"
+
+proc installOne(source, tag: string) =
   ## Installs a local `.trnpkg`, or release `tag` (the latest if empty) of a GitHub or
   ## GitLab repo URL.
   ## Replaces the package if it is already installed, even at the same version.
@@ -107,3 +118,44 @@ proc install*(source: string, tag = Latest) =
   let record = recordPath(package["name"].getStr)
   if fileExists(record): replace(parseFile(record), package)
   else: installNew(package)
+
+proc runTrn*(args: varargs[string]): bool =
+  ## Runs trn with `args` on the current TRNSYS; returns whether it succeeded.
+  ## In its own process, so a package that quits doesn't stop the caller.
+  let process = startProcess(getAppFilename(), args = @args & ("--" & currentTarget()),
+    options = {poParentStreams})
+  result = process.waitForExit == 0
+  process.close()
+
+proc installEach(sources: openArray[string]) =
+  ## Installs each of `sources`, written `<source>[==tag]`; one that fails doesn't stop the others.
+  ## Quits at the end if any failed.
+  for source in sources: # All of them first, so a typo stops before anything is installed.
+    discard splitTag(source)
+  if sources.len == 1:
+    let (source, tag) = splitTag(sources[0])
+    installOne(source, tag)
+    return
+  var failed: seq[string] = @[]
+  for source in sources:
+    if not runTrn("install", source):
+      failed.add source
+  if failed.len > 0:
+    quit "not installed:\n  " & failed.join("\n  ")
+
+proc readList(file: string): seq[string] =
+  ## Returns the packages listed in `file`, one per line as `trn freeze` prints them, skipping
+  ## blank and `#` lines.
+  if not fileExists(file):
+    quit &"file not found: {file}"
+  var text = readFile(file)
+  if text.startsWith("\xFF\xFE"): # What `>` writes in Windows PowerShell 5.
+    quit &"{file} is UTF-16, save it as UTF-8, such as with: trn freeze | Out-File -Encoding utf8 {file}"
+  text.removePrefix("\xEF\xBB\xBF")
+  return text.splitLines.mapIt(it.strip).filterIt(it != "" and not it.startsWith('#'))
+
+proc install*(sources: openArray[string], fromList = false) =
+  ## Implements `trn install`: each of `sources`, written `<source>[==tag]`, or with `fromList`,
+  ## each package listed in file `sources[0]`.
+  if fromList: installEach(readList(sources[0]))
+  else: installEach(sources)

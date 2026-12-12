@@ -9,6 +9,9 @@ fails("file not found", "install", "missing.trnpkg")
 for source in ["foo", "github.com/owner/repo", r"C:\foo"]:
   fails("not a .trnpkg file or a repository URL", "install", source)
 fails("can't install from githb.com: only github.com and gitlab.com", "install", "https://githb.com/owner/repo")
+for word in ["a==", "==v1"]:
+  fails("expected <source>==<tag>, got: " & word, "install", word)
+  fails("expected <source>==<tag>, got: " & word, "update", word)
 
 let pkg = installSample()
 let proformas = trnRoot / "Studio" / "Proformas"
@@ -26,7 +29,7 @@ doAssert rec["source"].getStr == pkg
 doAssert rec["readme"].getStr == "docs/README.md", "the whole [package] table is kept"
 doAssert rec["files"].len == 6
 
-fails("only works with a GitHub or GitLab URL", "install", pkg, "v1.2.3")
+fails("only works with a GitHub or GitLab URL", "install", pkg & "==v1.2.3")
 
 # installing over an installed package replaces it, even at the same version
 let demo = pkg.parentDir.parentDir

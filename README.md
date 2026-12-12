@@ -54,20 +54,30 @@ new terminal to use it. From source, `nimble deploy` does the same.
 Each command acts on the default TRNSYS, or on the one given by `--trnsys18`,
 `--trnsys18-32` or `--trnsys17`.
 
-- _`trn install <source> [tag]`_ (default tag: latest release)
+- _`trn install <source>[==tag]...`_ (default tag: latest release)
 
-  Installs or replaces a package from a `.trnpkg` file, or a public GitHub or GitLab
-  repository.
+  Installs or replaces packages from `.trnpkg` files, or public GitHub or GitLab
+  repositories. One that fails doesn't stop the others.
 
   ```powershell
   trn install path/to/example-type.trnpkg
   trn install https://github.com/example/example-type
-  trn install https://github.com/example/example-type v1.2.0
+  trn install https://github.com/example/example-type==v1.2.0
   trn install https://gitlab.com/group/example-type
   trn install https://github.com/example/example-type --trnsys17
+  trn install path/to/a.trnpkg https://github.com/example/example-type==v1.2.0
   ```
 
-- _`trn update [name] [tag]`_ (default: every unpinned package)
+- _`trn install -r <file>`_
+
+  Installs each package listed in a file made by `trn freeze`, pinned to its listed
+  release. Blank lines and lines starting with `#` are skipped.
+
+  ```powershell
+  trn install -r packages.txt
+  ```
+
+- _`trn update [name[==tag]]`_ (default: every unpinned package)
 
   Updates packages to their latest release. Installing or updating with a tag pins a
   package to that release; updating it by name without a tag unpins it.
@@ -75,7 +85,7 @@ Each command acts on the default TRNSYS, or on the one given by `--trnsys18`,
   ```powershell
   trn update
   trn update example-type
-  trn update example-type v1.2.0
+  trn update example-type==v1.2.0
   ```
 
 - _`trn uninstall <name>`_
@@ -92,6 +102,15 @@ Each command acts on the default TRNSYS, or on the one given by `--trnsys18`,
 
   ```powershell
   trn list
+  ```
+
+- _`trn freeze`_
+
+  Prints each installed package's source and installed release, one per line, as
+  `trn install` arguments.
+
+  ```powershell
+  trn freeze > packages.txt
   ```
 
 - _`trn show <name>`_

@@ -1,6 +1,6 @@
 ## Implements `trn update`.
 
-import std/[json, os, osproc, sequtils, strformat, strutils]
+import std/[json, os, sequtils, strformat, strutils]
 import ../[config, record]
 import ./install
 
@@ -16,8 +16,9 @@ proc updateOne(name, tag: string) =
   if package["name"] != installed["name"]:
     quit &"{name} is now named {package[\"name\"].getStr}, uninstall it and install the new one"
   let (oldVersion, version) = (installed["version"].getStr, package["version"].getStr)
-  # A different tag must be saved, to pin or unpin. Records from before pinning have none.
-  let sameTag = package["tag"].getStr == installed{"tag"}.getStr
+  # A different tag must be saved, to pin or unpin, or to record the release. Older records have none.
+  let sameTag = package["tag"].getStr == installed{"tag"}.getStr and
+    package["release"].getStr == installed{"release"}.getStr
   # Files are missing if an earlier update failed halfway.
   if version == oldVersion and sameTag and
       installed["files"].getElems.allIt(fileExists(trnRoot / it.getStr)):
@@ -35,16 +36,15 @@ proc updateAll() =
     if tag != "":
       echo &"{name} is pinned to {tag}, skipped"
       continue
-    # In its own process, so a package that quits doesn't stop the others.
-    let process = startProcess(getAppFilename(), args = ["update", name, "--" & currentTarget()],
-      options = {poParentStreams})
-    if process.waitForExit != 0:
+    if not runTrn("update", name):
       failed.add name
-    process.close()
   if failed.len > 0:
     quit "not updated: " & failed.join(", ")
 
-proc update*(name = "", tag = Latest) =
-  ## Implements `trn update`: package `name`, or every unpinned one if `name` is empty.
-  if name == "": updateAll()
-  else: updateOne(name, tag)
+proc update*(word = "") =
+  ## Implements `trn update`: package `word`, written `<name>[==tag]`, or every unpinned one if empty.
+  if word == "":
+    updateAll()
+  else:
+    let (name, tag) = splitTag(word)
+    updateOne(name, tag)
